@@ -1,0 +1,30 @@
+# Скопируй в /etc/systemd/system/telegram-bot.service, поправь пути и юзера, затем:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now telegram-bot
+#   sudo systemctl status telegram-bot
+# Лог: journalctl -u telegram-bot -f
+#
+# Сайт (nginx и т.д.) трогать не нужно: бот — отдельный процесс.
+
+[Unit]
+Description=Telegram bot (OpenAI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Пользователь, от которого лежат файлы (не root)
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/telegram-bot
+EnvironmentFile=/opt/telegram-bot/.env
+ExecStart=/opt/telegram-bot/.venv/bin/python /opt/telegram-bot/bot.py
+Restart=on-failure
+RestartSec=10
+
+# Ограничения по желанию (раскомментировать):
+# MemoryMax=256M
+# NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
